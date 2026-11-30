@@ -84,3 +84,11 @@ NEW POKEMON FORMS + GRADES (v3.0)
 - Odds per encounter (doubled for focus sessions and wins): Mega 1/60, Tera 1/55, Super Shiny 1/250, Prismatic 1/800. Harder to catch the rarer they are.
 - Every catch gets a GRADE out of 100 (rank S/A/B/C/D). Average is 50; special forms get bonuses and a minimum. Catching a duplicate keeps your best grade.
 - Your partner's power scales with grade: grade 10 = x0.86, 50 = x1.10, 100 = x1.40 (on top of the form bonus). Older catches count as grade 40.
+
+THE MAP + ENCOUNTERS (v3.1)
+- Your fighter now WALKS through an area (scrolling scenery) and meets mobs, instead of mobs marching down a lane.
+- 🗺 Map button in the Arena bar: 3 areas. 🌲 Forest (start): shinies x1.5. ⛰️ Cave (10 tasks + 2 focus sessions): Shadow x2, Megas x1.3, mobs x1.4 tougher. 🌊 Coast (30 tasks + 6 focus sessions): Tera x1.6, shinies x1.2, mobs x1.9 tougher. Tougher areas pay more gold and XP. Players who already had some progress start with the Cave open.
+- Each area favours certain Pokémon types (about 65% of encounters), e.g. Rock/Ground/Dark in the Cave, Water/Ice/Electric in the Coast. New mobs: crabs on the Coast.
+- Every finished task or focus session now earns a THROW. They queue up (up to 6) instead of being lost, and the next wild Pokémon appears after you catch or lose the last one.
+- A wild Pokémon is fought one-on-one: your fighter weakens it (it can't be knocked out). Weakened Pokémon are about 35% easier to catch. Then press Throw ball.
+- Next: the Tower (a floor per focus session) and the weekly Raid boss.
