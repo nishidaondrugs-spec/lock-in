@@ -92,3 +92,9 @@ THE MAP + ENCOUNTERS (v3.1)
 - Every finished task or focus session now earns a THROW. They queue up (up to 6) instead of being lost, and the next wild Pokémon appears after you catch or lose the last one.
 - A wild Pokémon is fought one-on-one: your fighter weakens it (it can't be knocked out). Weakened Pokémon are about 35% easier to catch. Then press Throw ball.
 - Next: the Tower (a floor per focus session) and the weekly Raid boss.
+
+THE TOWER (v3.2)
+- 🗼 Tower button in the Arena bar. Every finished focus session gives you 1 🔑 key (max 9; you start with 1).
+- A key climbs one floor: one fight against a tougher mob each floor, in a dark tower. If you win, the floor is cleared and you earn gold and XP. If you get knocked out, the key is refunded and you stay on your floor, so a bad day never costs you.
+- Every 5th floor is a Boss (3x gold, bonus encounter). Every 10th floor is a big Boss that guarantees a strong Pokémon (grade 70+, better odds of rare forms).
+- Your best floor syncs between devices.
