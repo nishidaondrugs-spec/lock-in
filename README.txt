@@ -98,3 +98,8 @@ THE TOWER (v3.2)
 - A key climbs one floor: one fight against a tougher mob each floor, in a dark tower. If you win, the floor is cleared and you earn gold and XP. If you get knocked out, the key is refunded and you stay on your floor, so a bad day never costs you.
 - Every 5th floor is a Boss (3x gold, bonus encounter). Every 10th floor is a big Boss that guarantees a strong Pokémon (grade 70+, better odds of rare forms).
 - Your best floor syncs between devices.
+
+WEEKLY RAID (v3.3)
+- 🐉 Raid button in the Arena bar. One legendary boss per week, with 60 HP. Each finished task hits it for 2, a focus session for 8, a cleared Top 3 for 10.
+- Defeat it before Monday for a guaranteed strong Mega (or Tera, if it has no Mega) version of that Pokémon: grade 70+, 70% catch chance per throw. This reward always jumps the throw queue.
+- It resets every Monday with a new boss. Progress syncs between devices.
