@@ -78,3 +78,9 @@ AUTO-PLACE NEW TASKS (v2.9)
 - Add "for 30m" or "for 2h" to the title to set how long it takes (default 60 min; jobs 45).
 - It's only pencilled in, so move or confirm it. Dated items, #jobs / #content items, repeats and "?" items are left alone.
 - Settings: "New task with no date": best time in 7 days / today only / leave in Inbox.
+
+NEW POKEMON FORMS + GRADES (v3.0)
+- New forms: 🌟 Super Shiny (gold glow), 🌈 Prismatic (rainbow holo, rarest), ◆ Mega (87 species, real Mega sprites incl. X/Y/Z), 💎 Tera (any of 18 types + Stellar, crystal crown).
+- Odds per encounter (doubled for focus sessions and wins): Mega 1/60, Tera 1/55, Super Shiny 1/250, Prismatic 1/800. Harder to catch the rarer they are.
+- Every catch gets a GRADE out of 100 (rank S/A/B/C/D). Average is 50; special forms get bonuses and a minimum. Catching a duplicate keeps your best grade.
+- Your partner's power scales with grade: grade 10 = x0.86, 50 = x1.10, 100 = x1.40 (on top of the form bonus). Older catches count as grade 40.
