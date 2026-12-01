@@ -103,3 +103,9 @@ WEEKLY RAID (v3.3)
 - 🐉 Raid button in the Arena bar. One legendary boss per week, with 60 HP. Each finished task hits it for 2, a focus session for 8, a cleared Top 3 for 10.
 - Defeat it before Monday for a guaranteed strong Mega (or Tera, if it has no Mega) version of that Pokémon: grade 70+, 70% catch chance per throw. This reward always jumps the throw queue.
 - It resets every Monday with a new boss. Progress syncs between devices.
+
+STACKED FORMS + FAIR GRADES FOR OLD CATCHES (v3.4)
+- Shadow, Shiny, Mega and Tera now STACK. A Pokémon can be Shadow Mega, Shadow Tera, Shiny Tera, Shiny Shadow Mega and so on (Super Shiny and Prismatic stay on their own). Legendaries too, e.g. Shadow Mega Mewtwo X.
+- They're separate rolls, so stacking is rare: about 1 in 1000 per focus encounter for Shadow Mega or Shadow Tera, and about 1 in 10,000 for three effects at once. Each effect also makes it harder to catch.
+- Power multiplies, so a Shadow Shiny Mega with a top grade is about x3. Looks stack too (dark aura, Tera crown, Mega ring, sparkles). New 👑 count in the Pokédex header and a purple tint on stacked cards.
+- Pokémon you caught before grades existed no longer all sit at grade 40: each got a one-time fair roll (same bell curve and form bonuses as a new catch). From now on grades never change.
