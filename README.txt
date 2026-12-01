@@ -109,3 +109,11 @@ STACKED FORMS + FAIR GRADES FOR OLD CATCHES (v3.4)
 - They're separate rolls, so stacking is rare: about 1 in 1000 per focus encounter for Shadow Mega or Shadow Tera, and about 1 in 10,000 for three effects at once. Each effect also makes it harder to catch.
 - Power multiplies, so a Shadow Shiny Mega with a top grade is about x3. Looks stack too (dark aura, Tera crown, Mega ring, sparkles). New 👑 count in the Pokédex header and a purple tint on stacked cards.
 - Pokémon you caught before grades existed no longer all sit at grade 40: each got a one-time fair roll (same bell curve and form bonuses as a new catch). From now on grades never change.
+
+BALLS + MOVESETS (v3.5)
+- Every Pokémon now has 4 moves from its own types (e.g. Pikachu: Thunder Shock / Thunderbolt / Thunder / Thunder Wave). Your partner casts them automatically with cooldowns; big moves hit harder and recharge slower. Tera Pokémon get a Tera Blast of their Tera type, Megas hit 15% harder. The moves are listed in the Pokédex under your partner.
+- Type effectiveness: moves hit harder against mobs and wild Pokémon that are weak to them (the usual 18-type chart), and softer against resistant ones. Mobs have types too: Slime Grass/Poison, Bat Poison/Flying, Skull Ghost/Dark, Crab Water/Rock, Boss Dragon/Dark. Gold damage numbers = super effective.
+- Status moves: Sleep 💤 (mob can't act; wild +50% catch), Freeze 🧊 (+40%), Paralyse ⚡ (mob slowed; wild +30%), Burn 🔥 and Poison ☠️ (damage over time; wild +10%).
+- Weakened wild Pokémon now give you ~6 seconds before mobs return, so you have time to throw.
+- Balls in the 🛒 Upgrades shop: Great ×1.5 (60🪙), Ultra ×2 (160🪙), Master (900🪙, never fails). A new ball picker appears next to the Catch button. New upgrade: 🎯 Catching skill, +4% catch chance per level.
+- Raid win: +2 Ultra Balls. Tower boss floors: +1 Great Ball (+1 Ultra every 10th floor).
