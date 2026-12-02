@@ -117,3 +117,7 @@ BALLS + MOVESETS (v3.5)
 - Weakened wild Pokémon now give you ~6 seconds before mobs return, so you have time to throw.
 - Balls in the 🛒 Upgrades shop: Great ×1.5 (60🪙), Ultra ×2 (160🪙), Master (900🪙, never fails). A new ball picker appears next to the Catch button. New upgrade: 🎯 Catching skill, +4% catch chance per level.
 - Raid win: +2 Ultra Balls. Tower boss floors: +1 Great Ball (+1 Ultra every 10th floor).
+
+BALANCE (v3.6)
+- Tera form power raised from x1.2 to x1.4 (now equal to Mega).
+- Legendary and mythical Pokémon get a +10% power bonus as partner.

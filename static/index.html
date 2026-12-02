@@ -741,7 +741,7 @@ function gs(){if(!S.game)S.game={lvl:1,xp:0,gold:0,wave:1,kills:0,up:{atk:0,hp:0
 const UPS={atk:['⚔️ Sharper sword','+2 damage'],hp:['🛡 Tougher armour','+8 max HP'],spd:['👢 Quick boots','attack faster'],cat:['🎯 Catching skill','+4% catch chance per level']};
 const upCost=(g,k)=>Math.round(20*Math.pow(1+g.up[k],1.6));
 function gstats(){const g=gs(),lock=F&&F.running&&F.mode==='focus',surge=Date.now()<G.surge;let m=(lock?1.5:1)*(surge?2:1);
-  const pm=partner(),b=pm?bstOf(pm.id,pm.f):0,fm=pm?fmul(pm.f)*gmul(gradeOf(pm.k)):1,lm=pm&&g.lead==='mon';let atk=(3+g.lvl+g.up.atk*2)*m,max=30+g.lvl*6+g.up.hp*8;
+  const pm=partner(),b=pm?bstOf(pm.id,pm.f):0,fm=pm?fmul(pm.f)*gmul(gradeOf(pm.k))*lmul(pm.id):1,lm=pm&&g.lead==='mon';let atk=(3+g.lvl+g.up.atk*2)*m,max=30+g.lvl*6+g.up.hp*8;
   if(lm){atk*=(0.75+b/700)*fm;max=Math.round(max*(0.8+b/600)*(1+(fm-1)*.6))}
   return{atk,max,cd:Math.max(420,1100-g.up.spd*70)/(lock?1.25:1),lock,surge,pa:pm?(2+g.lvl*.7+b/90)*fm*m:0}}
 function say2(txt,x,y,col){G.texts.push({txt,x,y,t:0,col:col||'#fff'})}
@@ -830,7 +830,8 @@ const MEGA={3:[[10033,'']],6:[[10034,' X'],[10035,' Y']],9:[[10036,'']],15:[[100
 /* forms: n normal, s shiny, x shadow, sx both, u super shiny, p prismatic, m<spriteId>[s] mega, t<0-18> tera */
 const FI=f=>{const m=/^m(\d+)(s?)(x?)$/.exec(f),t=/^t(\d+)(s?)(x?)$/.exec(f),q=m||t;return{mega:m?+m[1]:0,tera:t?+t[1]:-1,sh:q?q[2]==='s':/^(s|sx|u)$/.test(f),dk:q?q[3]==='x':/^(x|sx)$/.test(f),sup:f==='u',pri:f==='p'}};
 const stackN=f=>{const i=FI(f);return[i.mega>0,i.tera>=0,i.dk,i.sh&&!i.sup&&!i.pri].filter(Boolean).length};
-const fmul=f=>{const i=FI(f);return(i.dk?1.35:1)*(i.sh?1.15:1)*(i.sup?1.15:1)*(i.pri?1.5:1)*(i.mega?1.4:1)*(i.tera>=0?1.2:1)};
+const fmul=f=>{const i=FI(f);return(i.dk?1.35:1)*(i.sh?1.15:1)*(i.sup?1.15:1)*(i.pri?1.5:1)*(i.mega?1.4:1)*(i.tera>=0?1.4:1)};
+const lmul=id=>tier(id)===2?1.1:1;
 /* grade 0-100 (like IVs): bell curve, premium forms get a bonus and a floor; scales partner power */
 const gmul=gr=>0.8+gr*0.006,rankOf=gr=>gr>=90?'S':gr>=75?'A':gr>=55?'B':gr>=35?'C':'D';
 function rollGrade(f,src){const i=FI(f);let r=(Math.random()+Math.random()+Math.random())/3*100;r+=i.pri?20:i.sup?14:(i.mega?10:i.tera>=0?8:0)+(i.sh?6:0)+(i.dk?4:0);if(src==='focus'||src==='win')r+=4;if(src==='tower')r+=6;if(src==='tbos'||src==='raid')r+=15;const fl=i.pri?70:i.sup?55:i.mega?45:i.tera>=0?40:0;return Math.max(fl,(src==='tbos'||src==='raid')?70:0,Math.min(100,Math.round(r)))}
@@ -884,7 +885,7 @@ function drawDex(){const g=gs(),rows=Object.keys(g.dex).map(k=>{const[i,f]=k.spl
   const sp=new Set(rows.map(r=>r.id)).size,cnt=fn=>rows.filter(r=>fn(FI(r.f))).length,pm=partner();
   const head='<h4>Pokédex <span>'+sp+' species · ✨'+cnt(i=>i.sh&&!i.mega)+' · 🌑'+cnt(i=>i.dk)+' · ◆'+cnt(i=>i.mega)+' · 💎'+cnt(i=>i.tera>=0)+' · 🌈'+cnt(i=>i.pri||i.sup)+' · 👑'+rows.filter(r=>stackN(r.f)>=2).length+'</span></h4>';
   $('#dex').innerHTML=head+(rows.length?'<div class="dgrid">'+rows.map(r=>{const i=FI(r.f),cl=(i.pri?'fp':i.sup?'fu':i.mega?'fm':i.tera>=0?'ft':'f'+r.f)+(i.dk&&(i.mega||i.tera>=0)?' fdk':'')+(stackN(r.f)>=2?' fst':''),sid=i.mega||r.id;return`<div class="dc t${tier(r.id)} ${cl} ${r.k===g.partner?'sel':''}" ${i.tera>=0?'style="--tc:'+TYPES[i.tera][1]+'"':''} data-act="partner" data-k="${r.k}" title="${monName(r.id,r.f)} · Grade ${r.gr}"><em class="gr g${rankOf(r.gr)}">${r.gr}</em><img src="${PKB+(i.sh?'shiny/':'')+sid}.png" alt=""><b>${DEX[r.id-1].n}</b><small>${r.f==='n'?TIERN[tier(r.id)]:monName(r.id,r.f).replace(DEX[r.id-1].n,'').trim()}${r.n>1?' ×'+r.n:''}</small></div>`}).join('')+'</div>':'<p class="mut" style="font-size:12px">Nothing caught yet. Finish tasks, win fights and watch for a ❗ wild Pokémon.</p>')
-  +(pm?'<div class="mut" style="font-size:12px;padding:4px 0">Partner: <b style="color:var(--txt)">'+monName(pm.id,pm.f)+'</b> · Grade '+gradeOf(pm.k)+' ('+rankOf(gradeOf(pm.k))+') → power ×'+(fmul(pm.f)*gmul(gradeOf(pm.k))).toFixed(2)+'<br>Moves: '+movesOf(pm.id,pm.f).map(m=>'<span style="color:'+TYPES[m.ty][1]+'">'+m.n+'</span>').join(' · ')+'</div>':'')
+  +(pm?'<div class="mut" style="font-size:12px;padding:4px 0">Partner: <b style="color:var(--txt)">'+monName(pm.id,pm.f)+'</b> · Grade '+gradeOf(pm.k)+' ('+rankOf(gradeOf(pm.k))+') → power ×'+(fmul(pm.f)*gmul(gradeOf(pm.k))*lmul(pm.id)).toFixed(2)+'<br>Moves: '+movesOf(pm.id,pm.f).map(m=>'<span style="color:'+TYPES[m.ty][1]+'">'+m.n+'</span>').join(' · ')+'</div>':'')
   +'<div class="up"><div>Fight as <small>tap a Pokémon to make it your partner</small></div><button class="btn sm '+(g.lead!=='mon'?'pri':'')+'" data-act="lead" data-v="knight">🛡 Knight</button><button class="btn sm '+(g.lead==='mon'?'pri':'')+'" data-act="lead" data-v="mon">⚔️ Partner</button></div>'}
 const WALK=150;
 function arenaUpdate(dt,now,W){const g=gs(),st=gstats();if(G.hp===null||G.hp>st.max)G.hp=st.max;const hx=G.hx;
