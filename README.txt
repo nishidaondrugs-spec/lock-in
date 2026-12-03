@@ -121,3 +121,9 @@ BALLS + MOVESETS (v3.5)
 BALANCE (v3.6)
 - Tera form power raised from x1.2 to x1.4 (now equal to Mega).
 - Legendary and mythical Pokémon get a +10% power bonus as partner.
+
+ENEMY SCALING (v3.7)
+- Mobs and Tower enemies now scale with YOUR power, not only the wave number. Their HP follows your damage per second (partly, so upgrades still help) and their damage follows your max HP.
+- Rough result: a mid-game hero (lvl 10) gets stuck around wave 9, a lvl 25 hero with a Mega around wave 19, a lvl 40 hero with a top partner around wave 26. When you get knocked out you drop a wave and keep going, so you settle where it's a fair fight. Upgrades and better partners push that wave higher.
+- Tower floors are tougher still. Wave 5+ bosses are about 3.5x a normal mob.
+- Tuning knobs in the code: DMUL (enemy damage) and HEX (how fast enemy HP grows with your damage).
