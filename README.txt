@@ -135,3 +135,9 @@ LOOT, CANDY AND THE BAG (v3.8)
 - Better gear equips itself automatically (switch off in the Bag). The bag holds 30 pieces; when full, the worst spare is sold for gold. Sell all spares with one button.
 - Better areas drop better gear (Coast above Cave above Forest). Tower mobs drop a bit more, Tower bosses on floor 5 and 10 drop Epic and Legendary gear.
 - Everything syncs with your save. You start with 5 candy.
+
+POKÉ ITEMS AS DROPS (v3.9)
+- Balls are no longer sold in the shop. They drop from mobs and bosses: 🔵 Great (about 5% of mobs, 35% of bosses), 🟡 Ultra (about 1% of mobs, 12% of bosses, 40% of Tower bosses), 🟣 Master (bosses 1.5%, Tower floor 10 bosses 8%, and 1 for beating the weekly Raid). The Cave and Coast drop a bit more.
+- 🍓 Razz Berry (+25% catch) and 🍍 Golden Razz Berry (+50%) also drop. They are used automatically on rare, special and legendary throws (switch off in the Bag). A legendary at 30% becomes 39% with a Razz and 48% with a Golden Razz.
+- New 5th gear slot: held items from the games: 🍱 Leftovers (HP regen), 🥚 Lucky Egg (+XP), 🪙 Amulet Coin (+gold), 🔭 Scope Lens (+catch), 🔮 Life Orb (+attack). Same rarities as other gear.
+- The Bag now shows your balls, berries and all 5 gear slots.

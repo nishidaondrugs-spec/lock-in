@@ -650,6 +650,7 @@ const ACT={
  candyall:()=>{const pm=partner();if(!pm)return;const n=levelUp(pm.k,true);say(n?'Leveled up ×'+n:'Not enough candy');G.dirty=true;save();drawBag()},
  equip:(el)=>{const g=gs(),it=g.bag.items.find(i=>i.id===el.dataset.id);if(!it)return;g.bag.eq[it.slot]=it.id;G.dirty=true;save();drawBag()},
  sellspare:()=>{const g=gs(),b=g.bag,eq=new Set(Object.values(b.eq));let got=0;b.items=b.items.filter(i=>{if(eq.has(i.id))return true;got+=SELL[i.r];return false});g.gold+=got;say('Sold spares for '+got+' 🪙');G.dirty=true;save();drawBag()},
+ autoberry:()=>{const b=gs().bag;b.berry=b.berry===0?1:0;G.dirty=true;drawBag()},
  autoeq:()=>{const b=gs().bag;b.auto=b.auto?0:1;G.dirty=true;drawBag()},
  buyup:(el)=>{const g=gs(),k=el.dataset.k,c=upCost(g,k);if(g.gold>=c){g.gold-=c;g.up[k]++;G.dirty=true;save();drawShop();say('Upgraded!')}else say('Not enough gold yet — finish tasks to earn more')},
  tlprev:()=>{tlDay=iso(addDays(pISO(tlDay),-1));render()},tlnext:()=>{tlDay=iso(addDays(pISO(tlDay),1));render()},tltoday:()=>{tlDay=iso(new Date());tlScroll=null;render()},
@@ -750,13 +751,13 @@ const upCost=(g,k)=>Math.round(20*Math.pow(1+g.up[k],1.6));
 function gstats(){const g=gs(),lock=F&&F.running&&F.mode==='focus',surge=Date.now()<G.surge;let m=(lock?1.5:1)*(surge?2:1);
   const pm=partner(),b=pm?bstOf(pm.id,pm.f):0,fm=pm?fmul(pm.f)*gmul(gradeOf(pm.k))*lmul(pm.id)*lvmul(pm.k):1,lm=pm&&g.lead==='mon';let atk=(3+g.lvl+g.up.atk*2)*m,max=30+g.lvl*6+g.up.hp*8;
   if(lm){atk*=(0.75+b/700)*fm;max=Math.round(max*(0.8+b/600)*(1+(fm-1)*.6))}
-  const gb=gearB();atk*=1+gb.atk;max=Math.round(max*(1+gb.hp));const cd0=Math.max(300,Math.max(420,1100-g.up.spd*70)/(1+gb.spd)),pa=pm?(2+g.lvl*.7+b/90)*fm*m*(1+gb.atk):0;return{atk,max,cd:cd0/(lock?1.25:1),lock,surge,pa,atk0:atk/m,pa0:pa/m,cd0}}
+  const gb=gearB();atk*=1+gb.atk;max=Math.round(max*(1+gb.hp));const cd0=Math.max(300,Math.max(420,1100-g.up.spd*70)/(1+gb.spd)),pa=pm?(2+g.lvl*.7+b/90)*fm*m*(1+gb.atk):0;return{atk,max,cd:cd0/(lock?1.25:1),lock,surge,pa,atk0:atk/m,pa0:pa/m,cd0,gb}}
 let DMUL=2,HEX=.4;
 function gdps(st){const g=gs(),pm=partner();let d=st.atk0*1000/st.cd0;if(pm)d+=(g.lead==='mon'?st.atk0:st.pa0)*1.22;return d}
 function scaleHP(ttk,dps){return Math.round(ttk*60*Math.pow(dps/60,HEX)*Math.min(1,dps/60))}
 function say2(txt,x,y,col){G.texts.push({txt,x,y,t:0,col:col||'#fff'})}
 function reward(kind,key){const g=gs();if(key){const k=g.day+':'+key;if(g.rewarded[k])return;g.rewarded[k]=1}
-  const R={task:[10,15,25],focus:[40,60,90],win:[50,80,45]}[kind];if(!R)return;raidHit(kind);if(kind==='task')g.nt++;if(kind==='focus'){g.nf++;g.tw.keys=Math.min(9,g.tw.keys+1);say2('+1 🔑',G.hx+40,52,'#fde68a')}g.gold+=R[0];g.xp+=R[1];G.surge=Math.max(G.surge,Date.now())+R[2]*1000;
+  const R={task:[10,15,25],focus:[40,60,90],win:[50,80,45]}[kind];if(!R)return;raidHit(kind);if(kind==='task')g.nt++;if(kind==='focus'){g.nf++;g.tw.keys=Math.min(9,g.tw.keys+1);say2('+1 🔑',G.hx+40,52,'#fde68a')}g.gold+=R[0];g.xp+=Math.round(R[1]*(1+gearB().xp));G.surge=Math.max(G.surge,Date.now())+R[2]*1000;
   say2('+'+R[0]+'🪙 +'+R[1]+'xp',G.hx,30,'#fcd34d');banner(kind==='task'?'⚡ Task done — SURGE!':kind==='focus'?'🎯 Focus session — MEGA SURGE!':'🏆 Top 3 cleared!');if(kind==='win')G.hp=gstats().max;levelCheck();encounter(kind);const nu=kind==='task'||kind==='focus'?checkUnlocks():0;if(nu)setTimeout(()=>banner('🗺 New area unlocked: '+WORLDS[nu].ic+' '+WORLDS[nu].n+'!',3800),2300);G.dirty=true;save()}
 function banner(t,ms){G.banner=t;G.bannerT=ms||2200}
 function levelCheck(){const g=gs();let up=false;while(g.xp>=g.lvl*40+20){g.xp-=g.lvl*40+20;g.lvl++;up=true}if(up){G.hp=gstats().max;banner('⭐ LEVEL '+g.lvl+'!');G.dirty=true}}
@@ -792,29 +793,37 @@ function drawMap(){const g=gs();$('#map').innerHTML='<h4>Map <span>'+g.nt+' task
   return `<div class="ar ${cur?'cur':''} ${un?'':'lk'}" data-act="travel" data-k="${k}" style="--a1:${a.bg[0]};--a2:${a.bg[1]}"><b>${a.ic} ${a.n}</b><small>${a.desc}</small><small>Most Pokémon: ${tn}</small><small>Mobs ×${a.mul} tougher · ×${a.mul} gold &amp; XP</small><em>${sub}</em></div>`}).join('')}
 /* ---------- loot: candy, gear, bag ---------- */
 const RAR=['Common','Rare','Epic','Legendary'],RC=['#cbd5e1','#60a5fa','#c084fc','#fbbf24'],RM=[1,1.8,3,5],SELL=[10,30,90,300],RP=['','Fine ','Royal ','Mythic '];
-const SLOTS={hat:{ic:'🎩',st:'hp',b:.10,l:'max HP'},gloves:{ic:'🧤',st:'atk',b:.08,l:'attack'},boots:{ic:'👢',st:'spd',b:.06,l:'attack speed'},charm:{ic:'🧿',st:'catch',b:.02,l:'catch chance, +gold'}};
+const SLOTS={hat:{ic:'🎩',st:'hp',b:.10,l:'max HP'},gloves:{ic:'🧤',st:'atk',b:.08,l:'attack'},boots:{ic:'👢',st:'spd',b:.06,l:'attack speed'},charm:{ic:'🧿',st:'catch',b:.02,l:'catch chance, +gold'},held:{ic:'🎁',st:'held',b:0,l:'held item'}};
+const KINDS={leftovers:{n:'Leftovers',ic:'🍱',st:'regen',b:.0015},luckyegg:{n:'Lucky Egg',ic:'🥚',st:'xp',b:.10},amulet:{n:'Amulet Coin',ic:'🪙',st:'gold',b:.08},scope:{n:'Scope Lens',ic:'🔭',st:'catch',b:.015},lifeorb:{n:'Life Orb',ic:'🔮',st:'atk',b:.06}},HK=Object.keys(KINDS),icOf=i=>i.slot==='held'&&i.k?KINDS[i.k].ic:SLOTS[i.slot].ic;
 const GN={forest:{hat:'Straw Hat',gloves:'Vine Gloves',boots:'Leaf Boots',charm:'Acorn Charm'},cave:{hat:'Miner Helmet',gloves:'Rock Gauntlets',boots:'Stone Boots',charm:'Crystal Charm'},coast:{hat:'Sailor Cap',gloves:'Coral Gloves',boots:'Fin Boots',charm:'Shell Charm'},tower:{hat:'Wizard Hat',gloves:'Star Gloves',boots:'Wind Boots',charm:'Moon Charm'}};
 const RW={forest:[72,22,5.5,.5],cave:[62,28,8.5,1.5],coast:[50,34,13,3],tower:[45,38,14,3]};
 const lvmul=k=>1+((gs().pl[k]||1)-1)*.012,candyCost=L=>Math.ceil(L/4);
-function gearB(){const g=gs(),o={atk:0,hp:0,spd:0,catch:0,gold:0},b=g.bag;if(!b)return o;for(const s in SLOTS){const it=b.items.find(i=>i.id===b.eq[s]);if(!it)continue;o[SLOTS[s].st]+=it.v;if(s==='charm')o.gold+=it.v*1.5}return o}
-function bonusTxt(it){const sl=SLOTS[it.slot],p=Math.round(it.v*1000)/10;return '+'+p+'% '+(it.slot==='charm'?'catch, +'+Math.round(it.v*150*10)/10+'% gold':sl.l)}
+function gearB(){const g=gs(),o={atk:0,hp:0,spd:0,catch:0,gold:0,regen:0,xp:0},b=g.bag;if(!b)return o;for(const s in SLOTS){const it=b.items.find(i=>i.id===b.eq[s]);if(!it)continue;o[s==='held'&&it.k?KINDS[it.k].st:SLOTS[s].st]+=it.v;if(s==='charm')o.gold+=it.v*1.5}return o}
+function bonusTxt(it){const p=Math.round(it.v*1000)/10;if(it.slot==='held'&&it.k){const st=KINDS[it.k].st;return '+'+p+'% '+({regen:'max HP regen per second',xp:'XP',gold:'gold',catch:'catch chance',atk:'attack'}[st])}return '+'+p+'% '+(it.slot==='charm'?'catch, +'+Math.round(it.v*150*10)/10+'% gold':SLOTS[it.slot].l)}
 function rollRar(w){let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<4;i++){if(r<w[i])return i;r-=w[i]}return 0}
-function giveItem(area,w){const g=gs(),b=g.bag,sk=Object.keys(SLOTS),slot=sk[Math.floor(Math.random()*sk.length)],r=rollRar(w);
-  const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),slot,r,v:+(SLOTS[slot].b*RM[r]*(.85+Math.random()*.3)).toFixed(4),n:RP[r]+GN[area][slot]};
+function giveItem(area,w){const g=gs(),b=g.bag,sk=Object.keys(SLOTS),slot=sk[Math.floor(Math.random()*sk.length)],r=rollRar(w),kind=slot==='held'?HK[Math.floor(Math.random()*HK.length)]:null,base=kind?KINDS[kind].b:SLOTS[slot].b;
+  const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),slot,r,k:kind,v:+(base*RM[r]*(.85+Math.random()*.3)).toFixed(4),n:RP[r]+(kind?KINDS[kind].n:GN[area][slot])};
   b.items.push(it);const cur=b.items.find(i=>i.id===b.eq[slot]);let eqd=false;if(b.auto&&(!cur||it.v>cur.v)){b.eq[slot]=it.id;eqd=true}
   const eq=new Set(Object.values(b.eq));if(b.items.length>30){const spare=b.items.filter(i=>!eq.has(i.id)).sort((x,y)=>x.r-y.r||x.v-y.v)[0];if(spare){b.items=b.items.filter(i=>i!==spare);g.gold+=SELL[spare.r]}}
-  say2(SLOTS[slot].ic+' '+it.n+(eqd?' ✓':''),G.hx+60,76,RC[r]);if(r>=2)banner(SLOTS[slot].ic+' '+RAR[r]+' drop: '+it.n+'!'+(eqd?' (equipped)':''),3000);G.dirty=true}
-function dropLoot(tgt){const g=gs(),b=g.bag,tw=!!tgt.tw,boss=!!tgt.boss,f=G.twF||0,area=tw?'tower':areaKey();
+  say2(icOf(it)+' '+it.n+(eqd?' ✓':''),G.hx+60,76,RC[r]);if(r>=2)banner(icOf(it)+' '+RAR[r]+' drop: '+it.n+'!'+(eqd?' (equipped)':''),3000);G.dirty=true}
+function dropBalls(tw,boss,f,area){const g=gs(),b=g.bag;g.balls=g.balls||{great:0,ultra:0,master:0};const am=area==='coast'?1.5:area==='cave'?1.25:1,add=(k,ic,col)=>{g.balls[k]=(g.balls[k]||0)+1;say2(ic+' +1',G.hx+120,64,col);G.dirty=true};
+  if(Math.random()<(boss?.35:tw?.07:.05*am))add('great','🔵','#60a5fa');
+  if(Math.random()<(boss?(tw?.4:.12):tw?.015:.01*am))add('ultra','🟡','#fcd34d');
+  if(Math.random()<(boss?(tw&&f%10===0?.08:.015):0))add('master','🟣','#c084fc');
+  if(Math.random()<(boss?.5:tw?.08:.06)){b.razz=(b.razz||0)+1;say2('🍓 +1',G.hx+150,64,'#f87171');G.dirty=true}
+  if(Math.random()<(boss?.2:.008)){b.golden=(b.golden||0)+1;say2('🍍 +1',G.hx+150,76,'#fde047');G.dirty=true}}
+function dropLoot(tgt){const g=gs(),b=g.bag,tw=!!tgt.tw,boss=!!tgt.boss,f=G.twF||0,area=tw?'tower':areaKey();dropBalls(tw,boss,f,area);
   if(Math.random()<(boss?1:tw?.35:.22)){const n=boss?3:1;b.candy+=n;say2('🍬 +'+n,G.hx+60,64,'#f9a8d4');G.dirty=true}
   if(boss&&Math.random()<.5){b.big++;say2('🍭 +1',G.hx+100,64,'#f9a8d4')}
   if(Math.random()<(boss?1:tw?.12:.07)){let w=RW[area];if(boss)w=tw?(f%10===0?[0,0,50,50]:[0,30,50,20]):[0,60,32,8];giveItem(area,w)}}
 function levelUp(k,all){const g=gs(),b=g.bag;let L=g.pl[k]||1,n=0;while(L<50){const c=candyCost(L);if(b.candy+b.big*5<c)break;let need=c;const u=Math.min(b.candy,need);b.candy-=u;need-=u;if(need>0){const big=Math.ceil(need/5);b.big-=big;b.candy+=big*5-need}L++;n++;if(!all)break}g.pl[k]=L;return n}
-function drawBag(){const g=gs(),b=g.bag,pm=partner(),eq=new Set(Object.values(b.eq)),have=b.candy+b.big*5;let h='<h4>Bag <span>🍬 '+b.candy+' · 🍭 '+b.big+' <small>(🍭 = 5 🍬)</small></span></h4>';
+function drawBag(){const g=gs(),b=g.bag,pm=partner(),eq=new Set(Object.values(b.eq)),have=b.candy+b.big*5,bl=g.balls||{};let h='<h4>Bag <span>🍬 '+b.candy+' · 🍭 '+b.big+' <small>(🍭 = 5 🍬)</small></span></h4>';
   if(pm){const L=g.pl[pm.k]||1,c=candyCost(L);h+='<div class="ar cur" style="--a1:#1b1635;--a2:#2a1a3d;cursor:default"><b>'+monName(pm.id,pm.f)+' · Lv '+L+'/50</b><small>Each level adds +1.2% power. Next level costs '+(L>=50?'—':c+' 🍬')+'</small><div style="display:flex;gap:6px;margin-top:4px"><button class="btn sm '+(have>=c&&L<50?'pri':'')+'" data-act="candy">🍬 Level up</button><button class="btn sm" data-act="candyall">Use all</button></div></div>'}
   else h+='<div class="ar"><small>Pick a partner in the Pokédex to level it up with candy.</small></div>';
-  h+='<h5>Equipped</h5>';for(const s in SLOTS){const it=b.items.find(i=>i.id===b.eq[s]);h+='<div class="it"><div>'+SLOTS[s].ic+' '+(it?'<b style="color:'+RC[it.r]+'">'+it.n+'</b><small>'+bonusTxt(it)+'</small>':'<span style="color:#64748b">empty</span>')+'</div></div>'}
+  h+='<h5>Poké items</h5><div class="it"><div>🔵 Great ×'+(bl.great||0)+' · 🟡 Ultra ×'+(bl.ultra||0)+' · 🟣 Master ×'+(bl.master||0)+'<small>Dropped by mobs and bosses. Pick one next to the Catch button.</small></div></div><div class="it"><div>🍓 Razz ×'+(b.razz||0)+' (+25% catch) · 🍍 Golden Razz ×'+(b.golden||0)+' (+50%)<small>Used automatically on rare, special and legendary throws.</small></div><button class="btn sm" data-act="autoberry">Berries: '+(b.berry===0?'off':'on')+'</button></div>';
+  h+='<h5>Equipped</h5>';for(const s in SLOTS){const it=b.items.find(i=>i.id===b.eq[s]);h+='<div class="it"><div>'+(it?icOf(it)+' <b style="color:'+RC[it.r]+'">'+it.n+'</b><small>'+bonusTxt(it)+'</small>':SLOTS[s].ic+' <span style="color:#64748b">empty '+(s==='held'?'held item':s)+'</span>')+'</div></div>'}
   const sp=b.items.filter(i=>!eq.has(i.id)).sort((x,y)=>x.slot.localeCompare(y.slot)||y.v-x.v),val=sp.reduce((a,i)=>a+SELL[i.r],0);
-  h+='<h5>Spare gear ('+sp.length+')</h5>'+(sp.length?sp.map(i=>{const cur=b.items.find(x=>x.id===b.eq[i.slot]),up=!cur||i.v>cur.v;return '<div class="it"><div>'+SLOTS[i.slot].ic+' <b style="color:'+RC[i.r]+'">'+i.n+'</b><small>'+bonusTxt(i)+(up?' · better than yours':'')+'</small></div><button class="btn sm '+(up?'pri':'')+'" data-act="equip" data-id="'+i.id+'">Equip</button></div>'}).join(''):'<div class="it"><span style="color:#64748b">Nothing spare. Mobs drop gear, bosses always do.</span></div>');
+  h+='<h5>Spare gear ('+sp.length+')</h5>'+(sp.length?sp.map(i=>{const cur=b.items.find(x=>x.id===b.eq[i.slot]),up=!cur||i.v>cur.v;return '<div class="it"><div>'+icOf(i)+' <b style="color:'+RC[i.r]+'">'+i.n+'</b><small>'+bonusTxt(i)+(up?' · better than yours':'')+'</small></div><button class="btn sm '+(up?'pri':'')+'" data-act="equip" data-id="'+i.id+'">Equip</button></div>'}).join(''):'<div class="it"><span style="color:#64748b">Nothing spare. Mobs drop gear, bosses always do.</span></div>');
   h+='<div class="it" style="border:0;margin-top:6px"><button class="btn sm" data-act="sellspare">Sell spares · +'+val+' 🪙</button><button class="btn sm" data-act="autoeq">Auto-equip upgrades: '+(b.auto?'on':'off')+'</button></div>';
   $('#bag').innerHTML=h}
 /* ---------- balls, type chart and movesets ---------- */
@@ -842,7 +851,7 @@ function castMoves(dt,now,st,g,pm,tgt,W){if(G.mvk!==pm.k){G.mvk=pm.k;G.mv=movesO
 /* ---------- weekly raid ---------- */
 function raidGet(){const g=gs(),wk=weekStart();if(!g.raid||g.raid.wk!==wk){const L=BYT[2];g.raid={wk,boss:L[Math.floor(wk/6048e5)%L.length],hp:60,max:60,hits:0,done:false};G.dirty=true}return g.raid}
 function raidHit(kind){const r=raidGet(),d={task:2,focus:8,win:10}[kind];if(!d||r.done)return;r.hp=Math.max(0,r.hp-d);r.hits++;say2('🐉 -'+d,G.hx+90,60,'#fca5a5');
-  if(r.hp<=0){r.done=true;encounter('raid');gs().balls.ultra+=2;setTimeout(()=>banner('🐉 Raid boss defeated! A strong '+DEX[r.boss-1].n+' is waiting…',4200),2500)}G.dirty=true;if($('#raid').classList.contains('on'))drawRaid()}
+  if(r.hp<=0){r.done=true;encounter('raid');gs().balls.ultra+=2;gs().balls.master=(gs().balls.master||0)+1;setTimeout(()=>banner('🐉 Raid boss defeated! A strong '+DEX[r.boss-1].n+' is waiting…',4200),2500)}G.dirty=true;if($('#raid').classList.contains('on'))drawRaid()}
 function drawRaid(){const r=raidGet(),n=DEX[r.boss-1].n,pc=Math.ceil(r.hp/r.max*100),d=new Date(r.wk+7*864e5),left=Math.max(0,Math.ceil((d-Date.now())/864e5));
   $('#raid').innerHTML='<h4>Weekly Raid <span>resets in '+left+' day'+(left===1?'':'s')+'</span></h4><div class="ar cur" style="--a1:#2a0f14;--a2:#4a1d2a;cursor:default;align-items:center;text-align:center"><img src="'+PKB+r.boss+'.png" alt="" style="width:96px;height:96px;image-rendering:pixelated"><b>🐉 '+n+(r.done?' · defeated ✅':'')+'</b>'
    +'<div style="width:100%;height:10px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:'+(r.done?'#4ade80':'#f87171')+'"></i></div><small>'+(r.done?'Done for this week. A new boss arrives on Monday.':pc+'% left · '+r.hp+'/'+r.max+' HP')+'</small></div>'
@@ -906,7 +915,7 @@ function nextWild(){const g=gs();if(g.wild||!(g.tq||[]).length)return;const src=
   let f;if(base==='p'||base==='u')f=base;else{const sh=Math.random()<boost*(fx.sh||1)/40,dk=Math.random()<boost*(fx.dk||1)/60,sfx=(sh?'s':'')+(dk?'x':'');f=base?base+sfx:(sfx||'n')}
   const t=tier(id),fi=FI(f);g.wild={id,f,tries:0,at:Date.now(),src,area:areaKey()};G.wmax=wildMax(g.wild);G.wh=G.wmax;G.wcd=600;G.wInAt=performance.now();monImg(fi.mega||id,fi.sh);G.dirty=true;
   const ultra=fi.pri||fi.sup,txt=(ultra?'🌈 ULTRA RARE! ':stackN(f)>=2?'👑 STACKED! ':fi.mega||fi.tera>=0?'⭐ SPECIAL! ':t===2?'🌟 LEGENDARY! ':f!=='n'?'❗ RARE! ':'❗ ')+'A wild '+monName(id,f)+' appeared!';setTimeout(()=>banner(txt,3600),G.bannerT>0?G.bannerT:0)}
-function catchWild(){const g=gs(),w=g.wild;if(!w)return;const st=gstats(),t=tier(w.id);const fi=FI(w.f);let p=[.85,.6,.32][t];if(fi.sh)p*=.85;if(fi.dk)p*=.8;if(fi.pri)p*=.55;if(fi.sup)p*=.7;if(fi.mega)p*=.65;if(fi.tera>=0)p*=.8;if(st.lock)p+=.1;if(st.surge)p+=.1;p*=1+(1-(w.w?.3:G.wmax?G.wh/G.wmax:1))*.55;{const ws=G.wstat&&performance.now()<G.wstat.u?({slp:1.5,frz:1.4,par:1.3,brn:1.1,psn:1.1}[G.wstat.t]||1):1;p*=ws}const bk=g.ball&&g.ball!=='poke'&&(g.balls[g.ball]||0)>0?g.ball:'poke';p*=bk==='poke'?1:BALLS[bk].m;p+=.04*(g.up.cat||0)+gearB().catch;p=Math.min(.95,Math.max(.15,p));if(w.src==='raid')p=Math.max(p,.7);if(bk==='master')p=1;if(bk!=='poke')g.balls[bk]--;w.tries++;
+function catchWild(){const g=gs(),w=g.wild;if(!w)return;const st=gstats(),t=tier(w.id);const fi=FI(w.f);let p=[.85,.6,.32][t];if(fi.sh)p*=.85;if(fi.dk)p*=.8;if(fi.pri)p*=.55;if(fi.sup)p*=.7;if(fi.mega)p*=.65;if(fi.tera>=0)p*=.8;if(st.lock)p+=.1;if(st.surge)p+=.1;p*=1+(1-(w.w?.3:G.wmax?G.wh/G.wmax:1))*.55;{const ws=G.wstat&&performance.now()<G.wstat.u?({slp:1.5,frz:1.4,par:1.3,brn:1.1,psn:1.1}[G.wstat.t]||1):1;p*=ws}const bk=g.ball&&g.ball!=='poke'&&(g.balls[g.ball]||0)>0?g.ball:'poke';p*=bk==='poke'?1:BALLS[bk].m;if(g.bag.berry!==0&&(tier(w.id)>=1||w.f!=='n')){if(g.bag.golden>0){g.bag.golden--;p*=1.5}else if(g.bag.razz>0){g.bag.razz--;p*=1.25}}p+=.04*(g.up.cat||0)+gearB().catch;p=Math.min(.95,Math.max(.15,p));if(w.src==='raid')p=Math.max(p,.7);if(bk==='master')p=1;if(bk!=='poke')g.balls[bk]--;w.tries++;
   const nm=monName(w.id,w.f);
   if(Math.random()<p){const k=w.id+':'+w.f,had=g.dex[k]||0,gr=rollGrade(w.f,w.src);g.best=g.best||{};const prev=g.best[k]===undefined?(had?40:-1):g.best[k];g.dex[k]=had+1;clearWild();if(!g.partner)g.partner=k;if(gr>prev)g.best[k]=gr;
     const gt='Grade '+gr+' ('+rankOf(gr)+')';
@@ -914,7 +923,7 @@ function catchWild(){const g=gs(),w=g.wild;if(!w)return;const st=gstats(),t=tier
   else if(w.tries>=3){clearWild();banner(nm+' fled…',2600)}else banner('It broke free! ('+(3-w.tries)+' tries left)',2000);
   G.dirty=true;save();if($('#dex').classList.contains('on'))drawDex()}
 function hitE(tgt,dmg,now,col,yy){const g=gs();tgt.hp-=dmg;tgt.shake=6;say2(String(Math.round(dmg)),tgt.x,yy,col);
-  if(tgt.hp<=0&&G.enemies.includes(tgt)){G.enemies.splice(G.enemies.indexOf(tgt),1);g.kills++;const am=areaOf().mul,gold=Math.round((2+Math.floor(g.wave*.6)+(tgt.boss?15:0))*am*(1+gearB().gold)),xp=Math.round((4+g.wave+(tgt.boss?20:0))*am);g.gold+=gold;g.xp+=xp;say2('+'+gold+'🪙',tgt.x,24,'#fcd34d');levelCheck();G.dirty=true;
+  if(tgt.hp<=0&&G.enemies.includes(tgt)){G.enemies.splice(G.enemies.indexOf(tgt),1);g.kills++;const am=areaOf().mul,gold=Math.round((2+Math.floor(g.wave*.6)+(tgt.boss?15:0))*am*(1+gearB().gold)),xp=Math.round((4+g.wave+(tgt.boss?20:0))*am*(1+gearB().xp));g.gold+=gold;g.xp+=xp;say2('+'+gold+'🪙',tgt.x,24,'#fcd34d');levelCheck();G.dirty=true;
     dropLoot(tgt);if(tgt.tw){towerClear();G.spawnAt=now+2200;return}if(tgt.boss||Math.random()<.08)encounter(tgt.boss?'boss':'kill');
     if(!G.enemies.length){G.spawnAt=now+(G.left<=0?2200:900);if(G.left<=0){g.wave++;banner('WAVE '+g.wave)}}}}
 const frank=f=>{const i=FI(f),e=(i.dk?.5:0)+(i.sh?.25:0);return i.pri?7:i.sup?6:i.mega?5+e:i.tera>=0?4+e:f==='sx'?3:f==='x'?2:f==='s'?1:0};
@@ -942,7 +951,7 @@ function arenaUpdate(dt,now,W){const g=gs(),st=gstats();if(G.hp===null||G.hp>st.
   if(fighting&&!G.enemies.length&&G.wmax){G.wcd-=dt;if(G.wcd<=0){G.wcd=st.cd;G.swing=now;G.lunge=3;wildHit(st.atk*(.9+Math.random()*.2),now,W,'#fff')}}
   G.walking=!contact&&!(fighting&&!G.enemies.length);if(G.walking)G.scroll+=WALK*dt/1000;
   if(G.hp<=0){G.rest=6000;G.enemies=[];G.left=0;if(G.twActive){G.twActive=false;g.tw.keys=Math.min(9,g.tw.keys+1);banner('💤 Knocked out on floor '+G.twF+' — key refunded',3400);G.dirty=true}else{g.wave=Math.max(1,g.wave-1);banner('💤 Knocked out — resting…')}}
-  G.hp=Math.min(st.max,G.hp+st.max*0.004*dt/1000)}
+  G.hp=Math.min(st.max,G.hp+st.max*(0.004+st.gb.regen)*dt/1000)}
 function arenaDraw(now,c,W,H){const x=c.getContext('2d'),gy=H-12;x.clearRect(0,0,W,H);drawWorld(x,W,H,gy,now);
   const hx=G.hx,h=spr('hero');G.lunge*=0.85;const bob=G.rest>0?0:G.walking?-Math.abs(Math.sin(now/110))*3.5:Math.sin(now/200)*1.5;const pm=partner(),lm=pm&&gs().lead==='mon'&&monDrawable(pm.id,pm.f);
   if(G.rest>0){x.save();x.translate(hx,gy);x.rotate(-Math.PI/2.4);x.drawImage(h,-h.width/2,-h.height);x.restore();x.fillStyle='#cbd5e1';x.font='12px sans-serif';x.fillText('💤 resting',hx+14,gy-30)}
@@ -965,7 +974,7 @@ function hudTick(){const g=gs(),st=gstats();$('#hlv').textContent='Lv '+g.lvl;$(
   {const sel=$('#hball');if(wl){const opts=['poke',...Object.keys(BALLS).filter(k=>(g.balls[k]||0)>0)];if(!opts.includes(g.ball))g.ball='poke';const key=opts.join()+g.ball+Object.keys(BALLS).map(k=>g.balls[k]||0).join();if(sel.dataset.k!==key){sel.dataset.k=key;sel.innerHTML=opts.map(k=>'<option value="'+k+'"'+(k===g.ball?' selected':'')+'>'+(k==='poke'?'🔴 Poké Ball':BALLS[k].ic+' '+BALLS[k].n+' ×'+g.balls[k])+'</option>').join('')}sel.style.display=''}else sel.style.display='none'}
   $('#hhint').textContent=(!g.kills&&!g.gold)?'Finish tasks & start a focus session to power up your fighter':'';
   if($('#shop').classList.contains('on'))drawShop()}
-function drawShop(){const g=gs();$('#shop').innerHTML='<h4>Upgrades <span>🪙 '+g.gold+'</span></h4>'+Object.keys(UPS).map(k=>{const c=upCost(g,k);return `<div class="up"><div>${UPS[k][0]} <small>${UPS[k][1]} · level ${g.up[k]}</small></div><button class="btn sm ${g.gold>=c?'pri':''}" data-act="buyup" data-k="${k}">🪙 ${c}</button></div>`}).join('')+Object.keys(BALLS).map(k=>{const b=BALLS[k];return `<div class="up"><div>${b.ic} ${b.n} <small>${b.d} · you have ${g.balls[k]||0}</small></div><button class="btn sm ${g.gold>=b.c?'pri':''}" data-act="buyball" data-k="${k}">🪙 ${b.c}</button></div>`}).join('')}
+function drawShop(){const g=gs();$('#shop').innerHTML='<h4>Upgrades <span>🪙 '+g.gold+'</span></h4>'+Object.keys(UPS).map(k=>{const c=upCost(g,k);return `<div class="up"><div>${UPS[k][0]} <small>${UPS[k][1]} · level ${g.up[k]}</small></div><button class="btn sm ${g.gold>=c?'pri':''}" data-act="buyup" data-k="${k}">🪙 ${c}</button></div>`}).join('')+'<div class="up"><small style="color:#94a3b8">🔵🟡🟣 Balls and 🍓 berries now drop from mobs and bosses. Check your 🎒 Bag.</small></div>'}
 function arenaFrame(ts){requestAnimationFrame(arenaFrame);if(!S||document.hidden){G.last=ts;return}
   const c=$('#arenac'),open=S.settings.arenaOpen!==false;if(c.style.display!==(open?'block':'none'))c.style.display=open?'block':'none';
   const dt=Math.min(100,ts-(G.last||ts));G.last=ts;if(G.bannerT>0)G.bannerT-=dt;const W=Math.max(300,$('#arena').clientWidth);if(c.width!==W)c.width=W;
