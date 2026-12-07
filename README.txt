@@ -127,3 +127,11 @@ ENEMY SCALING (v3.7)
 - Rough result: a mid-game hero (lvl 10) gets stuck around wave 9, a lvl 25 hero with a Mega around wave 19, a lvl 40 hero with a top partner around wave 26. When you get knocked out you drop a wave and keep going, so you settle where it's a fair fight. Upgrades and better partners push that wave higher.
 - Tower floors are tougher still. Wave 5+ bosses are about 3.5x a normal mob.
 - Tuning knobs in the code: DMUL (enemy damage) and HEX (how fast enemy HP grows with your damage).
+
+LOOT, CANDY AND THE BAG (v3.8)
+- Mobs now drop things straight into your 🎒 Bag (button in the Arena bar): 🍬 Candy (about 22% of mobs; bosses always drop 3 and sometimes a 🍭 Big Candy worth 5) and gear (about 7% of mobs; every boss drops one).
+- Candy levels up your partner Pokémon, Lv 1 to 50. Each level adds +1.2% power (+59% at Lv 50). Level n costs about n/4 candy. Level 1 to 50 is about 325 candy in total.
+- Gear has 4 slots: 🎩 Hat (max HP), 🧤 Gloves (attack), 👢 Boots (attack speed), 🧿 Charm (catch chance and gold). Rarities: Common, Rare (Fine), Epic (Royal), Legendary (Mythic). A full Legendary set is about +50% HP, +40% attack, +30% speed, +10% catch, +15% gold.
+- Better gear equips itself automatically (switch off in the Bag). The bag holds 30 pieces; when full, the worst spare is sold for gold. Sell all spares with one button.
+- Better areas drop better gear (Coast above Cave above Forest). Tower mobs drop a bit more, Tower bosses on floor 5 and 10 drop Epic and Legendary gear.
+- Everything syncs with your save. You start with 5 candy.
