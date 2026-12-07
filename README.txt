@@ -144,3 +144,8 @@ POKÉ ITEMS AS DROPS (v3.9)
 
 MYTHICALS (v4.0)
 - Mythical Pokémon (Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin, Arceus, Victini, Keldeo, Meloetta, Genesect, Diancie, Hoopa, Volcanion, Magearna, Marshadow, Zeraora, Meltan, Melmetal, Zarude, Pecharunt) now get +20% power as your partner. Other legendaries keep +10%.
+
+BOTTLE CAPS (v4.1)
+- 🥈 Silver Bottle Cap and 🥇 Gold Bottle Cap reroll your partner's grade. Use them in the Bag.
+- Silver: takes the better of two fresh rolls. Gold: best of three rolls with a boost, and always at least +8. Neither can lower a grade.
+- Drops: Silver from mobs (rare), bosses and the Tower. Gold from bosses, Tower boss floors (every 10th is best) and every Raid win.
