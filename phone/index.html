@@ -877,7 +877,8 @@ const MEGA={3:[[10033,'']],6:[[10034,' X'],[10035,' Y']],9:[[10036,'']],15:[[100
 const FI=f=>{const m=/^m(\d+)(s?)(x?)$/.exec(f),t=/^t(\d+)(s?)(x?)$/.exec(f),q=m||t;return{mega:m?+m[1]:0,tera:t?+t[1]:-1,sh:q?q[2]==='s':/^(s|sx|u)$/.test(f),dk:q?q[3]==='x':/^(x|sx)$/.test(f),sup:f==='u',pri:f==='p'}};
 const stackN=f=>{const i=FI(f);return[i.mega>0,i.tera>=0,i.dk,i.sh&&!i.sup&&!i.pri].filter(Boolean).length};
 const fmul=f=>{const i=FI(f);return(i.dk?1.35:1)*(i.sh?1.15:1)*(i.sup?1.15:1)*(i.pri?1.5:1)*(i.mega?1.4:1)*(i.tera>=0?1.4:1)};
-const lmul=id=>tier(id)===2?1.1:1;
+const MYTH=new Set([151,251,385,386,489,490,491,492,493,494,647,648,649,719,720,721,801,802,807,808,809,893,1025]);
+const lmul=id=>MYTH.has(id)?1.2:tier(id)===2?1.1:1;
 /* grade 0-100 (like IVs): bell curve, premium forms get a bonus and a floor; scales partner power */
 const gmul=gr=>0.8+gr*0.006,rankOf=gr=>gr>=90?'S':gr>=75?'A':gr>=55?'B':gr>=35?'C':'D';
 function rollGrade(f,src){const i=FI(f);let r=(Math.random()+Math.random()+Math.random())/3*100;r+=i.pri?20:i.sup?14:(i.mega?10:i.tera>=0?8:0)+(i.sh?6:0)+(i.dk?4:0);if(src==='focus'||src==='win')r+=4;if(src==='tower')r+=6;if(src==='tbos'||src==='raid')r+=15;const fl=i.pri?70:i.sup?55:i.mega?45:i.tera>=0?40:0;return Math.max(fl,(src==='tbos'||src==='raid')?70:0,Math.min(100,Math.round(r)))}

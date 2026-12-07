@@ -141,3 +141,6 @@ POKÉ ITEMS AS DROPS (v3.9)
 - 🍓 Razz Berry (+25% catch) and 🍍 Golden Razz Berry (+50%) also drop. They are used automatically on rare, special and legendary throws (switch off in the Bag). A legendary at 30% becomes 39% with a Razz and 48% with a Golden Razz.
 - New 5th gear slot: held items from the games: 🍱 Leftovers (HP regen), 🥚 Lucky Egg (+XP), 🪙 Amulet Coin (+gold), 🔭 Scope Lens (+catch), 🔮 Life Orb (+attack). Same rarities as other gear.
 - The Bag now shows your balls, berries and all 5 gear slots.
+
+MYTHICALS (v4.0)
+- Mythical Pokémon (Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin, Arceus, Victini, Keldeo, Meloetta, Genesect, Diancie, Hoopa, Volcanion, Magearna, Marshadow, Zeraora, Meltan, Melmetal, Zarude, Pecharunt) now get +20% power as your partner. Other legendaries keep +10%.
